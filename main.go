@@ -8,7 +8,6 @@ import (
 )
 
 func main() {
-	//fmt.Println("welcome to horoofchin")
 	logger.Blue("welcome to horoofchin")
 
 	logger.Yellow("Enter a sample word: ")
