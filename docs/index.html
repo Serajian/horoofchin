@@ -159,6 +159,7 @@
         <input type="text" id="input" autocomplete="off" autocapitalize="off"
                spellcheck="false" placeholder="مثلاً: سلام" aria-describedby="status">
         <button type="submit" id="go" disabled>بچین</button>
+        <button type="button" id="clear" class="ghost" disabled>پاک کردن</button>
       </form>
       <div class="chips" id="chips" aria-live="polite"></div>
 
@@ -217,7 +218,7 @@
   const $ = (id) => document.getElementById(id);
 
   const el = {
-    form: $("form"), input: $("input"), go: $("go"), chips: $("chips"),
+    form: $("form"), input: $("input"), go: $("go"), clear: $("clear"), chips: $("chips"),
     modeDict: $("mode-dict"), modeAll: $("mode-all"), minlen: $("minlen"),
     status: $("status"), summary: $("summary"), count: $("count"),
     countLabel: $("count-label"), possible: $("possible"),
@@ -296,6 +297,7 @@
       if (el.status.dataset.tone === "error") say("");
       el.go.disabled = false;
     }
+    el.clear.disabled = el.input.value === "" && state.words.length === 0;
     return tiles;
   }
 
@@ -311,6 +313,34 @@
   el.modeDict.addEventListener("click", () => setMode("dict"));
   el.modeAll.addEventListener("click", () => setMode("all"));
   el.minlen.addEventListener("change", () => { if (state.rack) search(); });
+
+  // --- clear -----------------------------------------------------------
+  // Resets the rack and everything derived from it, but leaves mode and
+  // minimum length alone: those are settings the user chose, not results.
+  function clear() {
+    el.input.value = "";
+    el.filter.value = "";
+    state.words = [];
+    state.done = true;
+    state.rack = "";
+    state.possible = 0;
+    el.summary.hidden = true;
+    el.more.hidden = true;
+    el.results.replaceChildren();
+    say("");
+    refreshChips();
+    el.input.focus();
+  }
+
+  el.clear.addEventListener("click", clear);
+
+  // Escape clears from anywhere on the page, the way a search field does.
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !el.clear.disabled) {
+      e.preventDefault();
+      clear();
+    }
+  });
 
   // --- search ----------------------------------------------------------
   el.form.addEventListener("submit", (e) => { e.preventDefault(); search(); });
@@ -355,7 +385,7 @@
   el.more.addEventListener("click", () => {
     el.more.disabled = true;
     afterPaint(() => {
-      const res = state.engine.arrange(state.rack, Number(el.minlen.value), PAGE);
+      const res = state.engine.arrangeMore(PAGE);
       state.words = state.words.concat(res.words);
       state.done = res.done;
       el.more.disabled = false;
@@ -420,6 +450,7 @@
     }
 
     el.results.replaceChildren(frag);
+    el.clear.disabled = el.input.value === "" && state.words.length === 0;
     if (shown.length === 0) {
       const empty = document.createElement("p");
       empty.className = "empty";

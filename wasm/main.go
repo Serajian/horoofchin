@@ -18,12 +18,13 @@ const maxLetters = 20
 
 func main() {
 	js.Global().Set("horoofchin", js.ValueOf(map[string]any{
-		"maxLetters": maxLetters,
-		"letters":    js.FuncOf(letters),
-		"loadWords":  js.FuncOf(loadWords),
-		"solve":      js.FuncOf(solve),
-		"count":      js.FuncOf(count),
-		"arrange":    js.FuncOf(arrange),
+		"maxLetters":  maxLetters,
+		"letters":     js.FuncOf(letters),
+		"loadWords":   js.FuncOf(loadWords),
+		"solve":       js.FuncOf(solve),
+		"count":       js.FuncOf(count),
+		"arrange":     js.FuncOf(arrange),
+		"arrangeMore": js.FuncOf(arrangeMore),
 	}))
 	select {}
 }
@@ -70,38 +71,47 @@ func count(_ js.Value, args []js.Value) any {
 // pager holds a partly-consumed arrangement generator so that paging through
 // millions of arrangements never builds more than the page on screen.
 var pager struct {
-	key  string
 	next func() (string, bool)
 	stop func()
 }
 
-// arrange returns the next page of arrangements, restarting whenever the rack
-// or the minimum length changes.
+// arrange starts a fresh walk over the rack's arrangements and returns the
+// first page. Restarting is always the caller's decision: inferring it from a
+// changed rack meant searching the same letters twice silently resumed from
+// where the last search stopped.
 func arrange(_ js.Value, args []js.Value) any {
 	input, minLen, limit := arg(args, 0), argInt(args, 1, 3), argInt(args, 2, 200)
 	tiles := horoofchin.Letters(input)
 
-	key := input + "\x00" + string(rune(minLen))
-	if pager.key != key || pager.next == nil {
-		if pager.stop != nil {
-			pager.stop()
-		}
-		var seq iter.Seq[string] = horoofchin.Arrangements(tiles, minLen, len(tiles))
-		pager.next, pager.stop = iter.Pull(seq)
-		pager.key = key
+	if pager.stop != nil {
+		pager.stop()
 	}
+	var seq iter.Seq[string] = horoofchin.Arrangements(tiles, minLen, len(tiles))
+	pager.next, pager.stop = iter.Pull(seq)
 
-	page := make([]any, 0, limit)
-	for len(page) < limit {
+	return page(limit)
+}
+
+// arrangeMore continues the walk arrange started.
+func arrangeMore(_ js.Value, args []js.Value) any {
+	if pager.next == nil {
+		return js.ValueOf(map[string]any{"words": js.ValueOf([]any{}), "done": true})
+	}
+	return page(argInt(args, 0, 200))
+}
+
+func page(limit int) any {
+	words := make([]any, 0, limit)
+	for len(words) < limit {
 		word, ok := pager.next()
 		if !ok {
 			break
 		}
-		page = append(page, word)
+		words = append(words, word)
 	}
 	return js.ValueOf(map[string]any{
-		"words": js.ValueOf(page),
-		"done":  len(page) < limit,
+		"words": js.ValueOf(words),
+		"done":  len(words) < limit,
 	})
 }
 
