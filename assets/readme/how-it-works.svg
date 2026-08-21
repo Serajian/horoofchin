@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="452" viewBox="0 0 1200 452"
+     role="img" aria-labelledby="hiwTitle hiwDesc">
+  <title id="hiwTitle">چرا حروف‌چین سریع است</title>
+  <desc id="hiwDesc">مقایسه‌ی دو روش برای یک رَک ۱۰ حرفی: ساختن ۸۶۱٬۳۱۷ چیدمان و فیلتر کردنشان، در برابر ساختن ۳۸۴ امضا و جست‌وجوی مستقیم در واژه‌نامه که ۳۷۴ کلمه را در ۳۶۰ میکروثانیه برمی‌گرداند.</desc>
+
+  <defs>
+    <style>
+      .fa   { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; direction: rtl; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="452" rx="26" fill="#0d1117"/>
+  <rect x="0.5" y="0.5" width="1199" height="451" rx="26" fill="none" stroke="#2b3440"/>
+
+  <!-- ── the rack both approaches start from ───────────────────────── -->
+  <g id="rack">
+    <text class="fa" x="1136" y="36" text-anchor="start" font-size="20" fill="#8b98a8">رَک ۱۰ حرفی — حروف واژه‌ی «آموزشگاه‌ها»</text>
+      <g transform="translate(1096 52)"><rect width="40" height="40" rx="7" fill="#1c2430" stroke="#2b3440"/><text class="fa" x="20" y="28" text-anchor="middle" font-size="22" fill="#4ade80">ا</text></g>
+      <g transform="translate(1050 52)"><rect width="40" height="40" rx="7" fill="#1c2430" stroke="#2b3440"/><text class="fa" x="20" y="28" text-anchor="middle" font-size="22" fill="#4ade80">م</text></g>
+      <g transform="translate(1004 52)"><rect width="40" height="40" rx="7" fill="#1c2430" stroke="#2b3440"/><text class="fa" x="20" y="28" text-anchor="middle" font-size="22" fill="#4ade80">و</text></g>
+      <g transform="translate(958 52)"><rect width="40" height="40" rx="7" fill="#1c2430" stroke="#2b3440"/><text class="fa" x="20" y="28" text-anchor="middle" font-size="22" fill="#4ade80">ز</text></g>
+      <g transform="translate(912 52)"><rect width="40" height="40" rx="7" fill="#1c2430" stroke="#2b3440"/><text class="fa" x="20" y="28" text-anchor="middle" font-size="22" fill="#4ade80">ش</text></g>
+      <g transform="translate(866 52)"><rect width="40" height="40" rx="7" fill="#1c2430" stroke="#2b3440"/><text class="fa" x="20" y="28" text-anchor="middle" font-size="22" fill="#4ade80">گ</text></g>
+      <g transform="translate(820 52)"><rect width="40" height="40" rx="7" fill="#1c2430" stroke="#2b3440"/><text class="fa" x="20" y="28" text-anchor="middle" font-size="22" fill="#4ade80">ا</text></g>
+      <g transform="translate(774 52)"><rect width="40" height="40" rx="7" fill="#1c2430" stroke="#2b3440"/><text class="fa" x="20" y="28" text-anchor="middle" font-size="22" fill="#4ade80">ه</text></g>
+      <g transform="translate(728 52)"><rect width="40" height="40" rx="7" fill="#1c2430" stroke="#2b3440"/><text class="fa" x="20" y="28" text-anchor="middle" font-size="22" fill="#4ade80">ه</text></g>
+      <g transform="translate(682 52)"><rect width="40" height="40" rx="7" fill="#1c2430" stroke="#2b3440"/><text class="fa" x="20" y="28" text-anchor="middle" font-size="22" fill="#4ade80">ا</text></g>
+  </g>
+
+  <line x1="64" y1="120" x2="1136" y2="120" stroke="#2b3440"/>
+
+  <!-- ── band 1: build every arrangement, then filter ──────────────── -->
+  <g id="naive">
+    <text class="fa" x="1136" y="176" text-anchor="start" font-size="28" font-weight="600" fill="#8b98a8">روش سرراست</text>
+    <text class="fa" x="1136" y="210" text-anchor="start" font-size="20" fill="#7d8896">همه‌ی چیدمان‌ها را بساز،</text>
+    <text class="fa" x="1136" y="238" text-anchor="start" font-size="20" fill="#7d8896">بعد با واژه‌نامه فیلتر کن</text>
+
+    <g transform="translate(596 152)">
+      <rect width="252" height="94" rx="10" fill="#161b22" stroke="#3a2b30"/>
+      <text class="fa" x="126" y="48" text-anchor="middle" font-size="30" font-weight="600" fill="#f87171">۸۶۱٬۳۱۷</text>
+      <text class="fa" x="126" y="74" text-anchor="middle" font-size="19" fill="#8b98a8">رشته ساخته می‌شود</text>
+    </g>
+
+    <path d="M576 199 L508 199" stroke="#3a2b30" stroke-width="2"/>
+    <path d="M516 193 L506 199 L516 205" fill="none" stroke="#3a2b30" stroke-width="2"/>
+
+    <g transform="translate(228 152)">
+      <rect width="252" height="94" rx="10" fill="#161b22" stroke="#3a2b30"/>
+      <text class="fa" x="126" y="44" text-anchor="middle" font-size="21" fill="#d7dee8">۸۶۱٬۳۱۷ بار</text>
+      <text class="fa" x="126" y="72" text-anchor="middle" font-size="19" fill="#8b98a8">در واژه‌نامه بگرد</text>
+    </g>
+
+    <text class="fa" x="64" y="205" text-anchor="end" font-size="20" fill="#f87171">کند و پرحافظه</text>
+  </g>
+
+  <line x1="64" y1="286" x2="1136" y2="286" stroke="#2b3440"/>
+
+  <!-- ── band 2: turn the rack into signatures instead ─────────────── -->
+  <g id="signature-path">
+    <text class="fa" x="1136" y="342" text-anchor="start" font-size="28" font-weight="600" fill="#4ade80">حروف‌چین</text>
+    <text class="fa" x="1136" y="376" text-anchor="start" font-size="20" fill="#8b98a8">از حروف امضا بساز،</text>
+    <text class="fa" x="1136" y="404" text-anchor="start" font-size="20" fill="#8b98a8">یک‌راست در واژه‌نامه نگاه کن</text>
+
+    <g transform="translate(596 318)">
+      <rect width="252" height="94" rx="10" fill="#101a26" stroke="#2f4a63"/>
+      <text class="fa" x="126" y="48" text-anchor="middle" font-size="30" font-weight="600" fill="#60a5fa">۳۸۴</text>
+      <text class="fa" x="126" y="74" text-anchor="middle" font-size="19" fill="#8b98a8">زیرمجموعه‌ی حروف</text>
+    </g>
+
+    <path d="M576 365 L508 365" stroke="#2f4a63" stroke-width="2"/>
+    <path d="M516 359 L506 365 L516 371" fill="none" stroke="#2f4a63" stroke-width="2"/>
+
+    <g transform="translate(228 318)">
+      <rect width="252" height="94" rx="10" fill="#101a26" stroke="#2f4a63"/>
+      <text class="fa" x="126" y="44" text-anchor="middle" font-size="21" fill="#d7dee8">۳۸۴ جست‌وجو</text>
+      <text class="fa mono" x="126" y="72" text-anchor="middle" font-size="18" fill="#8b98a8">map[signature]</text>
+    </g>
+
+    <text class="fa" x="64" y="356" text-anchor="end" font-size="24" font-weight="600" fill="#4ade80">۳۷۴ کلمه</text>
+    <text class="fa" x="64" y="386" text-anchor="end" font-size="20" fill="#8b98a8">۳۶۰ میکروثانیه</text>
+  </g>
+</svg>
