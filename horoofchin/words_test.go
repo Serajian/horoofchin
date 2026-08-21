@@ -14,15 +14,18 @@ func TestWords(t *testing.T) {
 		{"empty input", "", nil},
 		{"single char", "a", []string{"a"}},
 		{"two chars", "ab", []string{"ab", "ba"}},
-		{"persian chars", "ابج", []string{"ابج", "اجب", "باج", "بجا", "جبا", "جاب"}},
-		// Duplicate letters currently yield duplicate words; documented, not fixed yet.
-		{"duplicate chars", "aa", []string{"aa", "aa"}},
+		{"persian chars", "ابج", []string{"ابج", "اجب", "باج", "بجا", "جاب", "جبا"}},
+		{"whitespace trimmed", "  ab \n", []string{"ab", "ba"}},
+		{"spaced letters", "a b", []string{"ab", "ba"}},
+
+		// Was ["aa", "aa"] before the counting generator replaced index
+		// permutations.
+		{"duplicate chars", "aa", []string{"aa"}},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := Words(tt.input)
-			if !reflect.DeepEqual(got, tt.want) {
+			if got := Words(tt.input); !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("Words(%q) = %v, want %v", tt.input, got, tt.want)
 			}
 		})
@@ -30,14 +33,11 @@ func TestWords(t *testing.T) {
 }
 
 func TestWordsCount(t *testing.T) {
-	// 4 distinct letters must produce 4! = 24 words.
 	if got := len(Words("سلام")); got != 24 {
-		t.Errorf("len(Words(\"سلام\")) = %d, want 24", got)
+		t.Errorf(`len(Words("سلام")) = %d, want 24`, got)
 	}
-}
-
-func TestWordsTrimsWhitespace(t *testing.T) {
-	if got := Words("  ab \n"); !reflect.DeepEqual(got, []string{"ab", "ba"}) {
-		t.Errorf("Words with whitespace = %v, want [ab ba]", got)
+	// Two identical mims halve the 120 index permutations.
+	if got := len(Words("ممتاز")); got != 60 {
+		t.Errorf(`len(Words("ممتاز")) = %d, want 60`, got)
 	}
 }

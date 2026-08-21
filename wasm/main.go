@@ -32,7 +32,7 @@ func split(_ js.Value, args []js.Value) any {
 	if len(args) == 0 {
 		return js.ValueOf([]any{})
 	}
-	return toJSArray(horoofchin.Split(args[0].String()))
+	return toJSArray(horoofchin.Letters(args[0].String()))
 }
 
 func toJSArray(items []string) any {

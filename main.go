@@ -19,7 +19,7 @@ func main() {
 		return
 	}
 	logger.Blue("your chars: ")
-	for _, char := range horoofchin.Split(input) {
+	for _, char := range horoofchin.Letters(input) {
 		logger.Green(char)
 	}
 
