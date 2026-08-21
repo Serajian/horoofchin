@@ -50,3 +50,11 @@ func colorLog(color string, format any, args ...any) {
 
 	fmt.Fprintf(out, "%s%s%s\n", color, msg, reset)
 }
+
+// SetOutput redirects log output. Passing nil restores os.Stdout.
+func SetOutput(w io.Writer) {
+	if w == nil {
+		w = os.Stdout
+	}
+	out = w
+}
