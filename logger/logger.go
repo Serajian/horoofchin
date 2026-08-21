@@ -1,52 +1,52 @@
+// Package logger prints colored messages to the terminal.
 package logger
 
 import (
 	"fmt"
+	"io"
+	"os"
 )
 
 // ANSI codes
 const (
-	reset   = "\033[0m"
-	bold    = "\033[1m"
-	red     = "\033[31m"
-	green   = "\033[32m"
-	yellow  = "\033[33m"
-	blue    = "\033[34m"
-	cyan    = "\033[36m"
-	magenta = "\033[35m"
+	reset  = "\033[0m"
+	bold   = "\033[1m"
+	red    = "\033[31m"
+	green  = "\033[32m"
+	yellow = "\033[33m"
+	blue   = "\033[34m"
 )
 
-const separator = "<-------------------->"
+// out is where messages go. Swapped in tests.
+var out io.Writer = os.Stdout
 
-// Yellow log message with yellow color
-func Yellow(format interface{}, args ...interface{}) {
-	colorLog(yellow+bold, green, format, args...)
-}
+// Yellow logs a message in yellow.
+func Yellow(format any, args ...any) { colorLog(yellow+bold, format, args...) }
 
-// Red log message with red color
-func Red(format interface{}, args ...interface{}) {
-	colorLog(red+bold, cyan, format, args...)
-}
+// Red logs a message in red.
+func Red(format any, args ...any) { colorLog(red+bold, format, args...) }
 
-// Blue log message with blue color
-func Blue(format interface{}, args ...interface{}) {
-	colorLog(blue+bold, red, format, args...)
-}
+// Blue logs a message in blue.
+func Blue(format any, args ...any) { colorLog(blue+bold, format, args...) }
 
-func Green(format interface{}, args ...interface{}) {
-	colorLog(green+bold, green, format, args...)
-}
+// Green logs a message in green.
+func Green(format any, args ...any) { colorLog(green+bold, format, args...) }
 
-func colorLog(colorMsg, colorPath, format interface{}, args ...interface{}) {
+func colorLog(color string, format any, args ...any) {
 	var msg string
 
 	switch f := format.(type) {
 	case string:
-		msg = fmt.Sprintf(f, args...)
+		// Only treat the string as a format when there is something to
+		// substitute; otherwise a literal "%" would come out as "%!x(MISSING)".
+		if len(args) == 0 {
+			msg = f
+		} else {
+			msg = fmt.Sprintf(f, args...)
+		}
 	default:
-		msg = fmt.Sprint(append([]interface{}{f}, args...)...)
+		msg = fmt.Sprint(append([]any{f}, args...)...)
 	}
 
-	fmt.Printf("%s%s%s\n", colorMsg, msg, reset)
-
+	fmt.Fprintf(out, "%s%s%s\n", color, msg, reset)
 }

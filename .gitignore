@@ -2,4 +2,8 @@
 docs/main.wasm
 docs/wasm_exec.js
 
+# IDE
+.idea/
+.vscode/
+
 .DS_Store
