@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حروف‌چین</title>
+<meta name="description" content="همه‌ی چیدمان‌های ممکن یک مجموعه حرف — برای بازی‌های حدس کلمه.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔤</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface-2: #1c2430;
+    --border: #2b3440;
+    --text: #d7dee8;
+    --muted: #8b98a8;
+    --green: #4ade80;
+    --blue: #60a5fa;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --radius: 10px;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2rem 1.25rem 4rem;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Vazirmatn, system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 60rem; margin: 0 auto; }
+
+  header { margin-bottom: 2rem; }
+  h1 {
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    margin: 0 0 .35rem;
+    letter-spacing: -.02em;
+  }
+  h1 .dot { color: var(--green); }
+  .tagline { color: var(--muted); margin: 0; font-size: .95rem; }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+
+  label { display: block; font-size: .9rem; color: var(--muted); margin-bottom: .5rem; }
+
+  .row { display: flex; gap: .75rem; flex-wrap: wrap; }
+  input[type=text] {
+    flex: 1 1 14rem;
+    min-width: 0;
+    padding: .7rem .9rem;
+    font-size: 1.15rem;
+    font-family: inherit;
+    letter-spacing: .12em;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input[type=text]:focus-visible {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--green) 22%, transparent);
+  }
+  button {
+    padding: .7rem 1.4rem;
+    font: inherit;
+    font-weight: 500;
+    background: var(--green);
+    color: #06240f;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: filter .15s, opacity .15s;
+  }
+  button:hover:not(:disabled) { filter: brightness(1.1); }
+  button:active:not(:disabled) { filter: brightness(.92); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.ghost {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--border);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  .chips { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .9rem; min-height: 2rem; }
+  .chip {
+    display: grid;
+    place-items: center;
+    min-width: 2.1rem;
+    height: 2.1rem;
+    padding: 0 .5rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--green);
+    font-size: 1.05rem;
+  }
+
+  .note { margin-top: .9rem; font-size: .875rem; padding: .6rem .8rem; border-radius: 8px; }
+  .note[data-tone=warn] { color: var(--yellow); background: color-mix(in oklab, var(--yellow) 10%, transparent); }
+  .note[data-tone=error] { color: var(--red); background: color-mix(in oklab, var(--red) 10%, transparent); }
+  .note[data-tone=info] { color: var(--muted); background: var(--surface-2); }
+  .note[hidden] { display: none; }
+
+  .stats {
+    display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap;
+    margin: 2rem 0 1rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .stats b { color: var(--blue); font-family: var(--mono); font-size: 1.25rem; }
+  .stats span { color: var(--muted); font-size: .9rem; }
+
+  ul#results {
+    list-style: none;
+    margin: 0; padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+    gap: .5rem;
+  }
+  ul#results li {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: .55rem .5rem;
+    text-align: center;
+    font-size: 1.05rem;
+    letter-spacing: .06em;
+  }
+
+  .more { margin-top: 1.25rem; text-align: center; }
+
+  footer {
+    margin-top: 3rem; padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted); font-size: .85rem;
+  }
+  footer a { color: var(--blue); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>حروف‌چین<span class="dot">.</span></h1>
+    <p class="tagline">حروف را بده، همه‌ی چیدمان‌های ممکن را بگیر.</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <label for="input">حروف را پشت سر هم بنویس</label>
+      <form id="form" class="row">
+        <input type="text" id="input" autocomplete="off" autocapitalize="off"
+               spellcheck="false" placeholder="مثلاً: سلام" aria-describedby="status">
+        <button type="submit" id="go" disabled>بچین</button>
+      </form>
+      <div class="chips" id="chips" aria-live="polite"></div>
+      <p class="note" id="status" data-tone="info">در حال بارگذاری موتور…</p>
+    </section>
+
+    <div class="stats" id="stats" hidden>
+      <b id="count">۰</b>
+      <span>کلمه ساخته شد —</span>
+      <span id="shown"></span>
+    </div>
+
+    <ul id="results"></ul>
+
+    <div class="more">
+      <button type="button" id="more" class="ghost" hidden>نمایش بیشتر</button>
+    </div>
+  </main>
+
+  <footer>
+    ساخته‌شده با Go و WebAssembly ·
+    <a href="https://github.com/Serajian/horoofchin">کد روی گیت‌هاب</a>
+  </footer>
+
+</div>
+
+<script src="wasm_exec.js"></script>
+<script>
+(() => {
+  "use strict";
+
+  const CHUNK = 200;          // results rendered per page
+  const WARN_LETTERS = 9;     // 362,880 permutations — slow but survivable
+  const MAX_LETTERS = 9;      // 10 letters is 3.6M; the browser would hang
+
+  const fa = new Intl.NumberFormat("fa-IR");
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    form: $("form"), input: $("input"), go: $("go"), chips: $("chips"),
+    status: $("status"), stats: $("stats"), count: $("count"),
+    shown: $("shown"), results: $("results"), more: $("more"),
+  };
+
+  let words = [];
+  let rendered = 0;
+
+  const say = (msg, tone = "info") => {
+    el.status.textContent = msg;
+    el.status.dataset.tone = tone;
+    el.status.hidden = !msg;
+  };
+
+  // --- boot the Go runtime ---------------------------------------------
+  const go = new Go();
+
+  // instantiateStreaming needs the server to send Content-Type: application/wasm.
+  // GitHub Pages does; not every static host does, so fall back to a plain buffer.
+  async function loadEngine() {
+    const resp = await fetch("main.wasm");
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    try {
+      return await WebAssembly.instantiateStreaming(resp.clone(), go.importObject);
+    } catch {
+      return await WebAssembly.instantiate(await resp.arrayBuffer(), go.importObject);
+    }
+  }
+
+  loadEngine()
+    .then((res) => {
+      go.run(res.instance);         // never resolves: the module blocks on select{}
+    })
+    .catch((err) => {
+      say("بارگذاری موتور شکست خورد: " + err.message, "error");
+    });
+
+  // go.run() starts the module synchronously enough that globalThis.horoofchin
+  // is set by the next microtask; poll briefly rather than guess.
+  const ready = setInterval(() => {
+    if (!globalThis.horoofchin) return;
+    clearInterval(ready);
+    el.go.disabled = false;
+    say("");
+    el.input.focus();
+  }, 20);
+
+  // --- letter chips ----------------------------------------------------
+  el.input.addEventListener("input", () => {
+    const chars = globalThis.horoofchin
+      ? globalThis.horoofchin.split(el.input.value)
+      : [];
+    el.chips.replaceChildren(...chars.map((c) => {
+      const span = document.createElement("span");
+      span.className = "chip";
+      span.textContent = c;
+      return span;
+    }));
+
+    if (chars.length > MAX_LETTERS) {
+      say(`${fa.format(chars.length)} حرف زیادی است. تعداد چیدمان‌ها فاکتوریل رشد می‌کند و مرورگر قفل می‌شود — حداکثر ${fa.format(MAX_LETTERS)} حرف.`, "error");
+      el.go.disabled = true;
+    } else if (chars.length === WARN_LETTERS) {
+      say("۹ حرف یعنی بیش از ۳۶۰ هزار چیدمان. ممکن است چند ثانیه طول بکشد.", "warn");
+      el.go.disabled = false;
+    } else {
+      say("");
+      el.go.disabled = false;
+    }
+  });
+
+  // --- generate --------------------------------------------------------
+  el.form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!globalThis.horoofchin || el.go.disabled) return;
+
+    const chars = globalThis.horoofchin.split(el.input.value);
+    if (chars.length === 0) {
+      say("اول چند حرف بنویس.", "warn");
+      return;
+    }
+
+    el.go.disabled = true;
+    say("در حال محاسبه…");
+
+    // Yield to the event loop so the button state and message actually paint
+    // before the (synchronous, potentially long) wasm call blocks the main
+    // thread. setTimeout, not requestAnimationFrame: rAF never fires in a
+    // hidden or backgrounded tab, which would leave the button stuck.
+    setTimeout(() => {
+      try {
+        words = globalThis.horoofchin.words(el.input.value);
+        say("");
+      } catch (err) {
+        say("محاسبه شکست خورد: " + err.message, "error");
+        words = [];
+      }
+      rendered = 0;
+      el.results.replaceChildren();
+      el.count.textContent = fa.format(words.length);
+      el.stats.hidden = words.length === 0;
+      renderMore();
+      el.go.disabled = false;
+    }, 30);
+  });
+
+  el.more.addEventListener("click", renderMore);
+
+  function renderMore() {
+    const next = words.slice(rendered, rendered + CHUNK);
+    const frag = document.createDocumentFragment();
+    for (const w of next) {
+      const li = document.createElement("li");
+      li.textContent = w;
+      frag.appendChild(li);
+    }
+    el.results.appendChild(frag);
+    rendered += next.length;
+
+    el.more.hidden = rendered >= words.length;
+    el.shown.textContent = rendered >= words.length
+      ? "همه نمایش داده شد"
+      : `${fa.format(rendered)} تا نمایش داده شد`;
+  }
+})();
+</script>
+</body>
+</html>

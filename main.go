@@ -2,9 +2,9 @@ package main
 
 import (
 	"fmt"
-	"horoofchin/horoofchin"
-	"horoofchin/logger"
-	"strings"
+
+	"github.com/Serajian/horoofchin/horoofchin"
+	"github.com/Serajian/horoofchin/logger"
 )
 
 func main() {
@@ -19,20 +19,11 @@ func main() {
 		return
 	}
 	logger.Blue("your chars: ")
-	chars := split(input)
-	for char := range chars {
-		logger.Green(chars[char])
+	for _, char := range horoofchin.Split(input) {
+		logger.Green(char)
 	}
 
-	patterns := horoofchin.Permutations(len(chars))
-	var totalWords []string
-	for _, pattern := range patterns {
-		var tempWord []string
-		for _, p := range pattern {
-			tempWord = append(tempWord, chars[p])
-		}
-		totalWords = append(totalWords, strings.Join(tempWord, ""))
-	}
+	totalWords := horoofchin.Words(input)
 
 	logger.Red("----")
 	logger.Blue("total words: ")
@@ -71,8 +62,4 @@ func main() {
 			break
 		}
 	}
-}
-
-func split(input string) []string {
-	return strings.Split(input, "")
 }
