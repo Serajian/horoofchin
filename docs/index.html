@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حروف‌چین</title>
-<meta name="description" content="همه‌ی چیدمان‌های ممکن یک مجموعه حرف — برای بازی‌های حدس کلمه.">
+<meta name="description" content="از یک مشت حرف، کلمه‌های واقعی فارسی پیدا کن — کمکی برای بازی‌های حدس کلمه.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔤</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,6 @@
     --blue: #60a5fa;
     --yellow: #fbbf24;
     --red: #f87171;
-    --radius: 10px;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
@@ -34,45 +33,39 @@
     line-height: 1.7;
     min-height: 100vh;
   }
-  .wrap { max-width: 60rem; margin: 0 auto; }
+  .wrap { max-width: 62rem; margin: 0 auto; }
 
-  header { margin-bottom: 2rem; }
-  h1 {
-    font-size: clamp(1.75rem, 5vw, 2.5rem);
-    margin: 0 0 .35rem;
-    letter-spacing: -.02em;
-  }
+  header { margin-bottom: 1.75rem; }
+  h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); margin: 0 0 .35rem; letter-spacing: -.02em; }
   h1 .dot { color: var(--green); }
   .tagline { color: var(--muted); margin: 0; font-size: .95rem; }
 
   .panel {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: 10px;
     padding: 1.25rem;
   }
-
   label { display: block; font-size: .9rem; color: var(--muted); margin-bottom: .5rem; }
 
-  .row { display: flex; gap: .75rem; flex-wrap: wrap; }
-  input[type=text] {
-    flex: 1 1 14rem;
-    min-width: 0;
+  .row { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; }
+  input[type=text], select {
     padding: .7rem .9rem;
-    font-size: 1.15rem;
-    font-family: inherit;
-    letter-spacing: .12em;
+    font: inherit;
+    font-size: 1.05rem;
     background: var(--bg);
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 8px;
-    transition: border-color .15s, box-shadow .15s;
   }
-  input[type=text]:focus-visible {
+  #input { flex: 1 1 14rem; min-width: 0; font-size: 1.15rem; letter-spacing: .12em; }
+  input:focus-visible, select:focus-visible, button:focus-visible {
     outline: none;
     border-color: var(--green);
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--green) 22%, transparent);
   }
+  button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; box-shadow: none; }
+
   button {
     padding: .7rem 1.4rem;
     font: inherit;
@@ -82,79 +75,73 @@
     border: 1px solid transparent;
     border-radius: 8px;
     cursor: pointer;
-    transition: filter .15s, opacity .15s;
+    transition: filter .15s, opacity .15s, background .15s, color .15s;
   }
   button:hover:not(:disabled) { filter: brightness(1.1); }
-  button:active:not(:disabled) { filter: brightness(.92); }
   button:disabled { opacity: .45; cursor: not-allowed; }
-  button.ghost {
-    background: var(--surface-2);
-    color: var(--text);
-    border-color: var(--border);
-  }
-  button:focus-visible {
-    outline: 2px solid var(--blue);
-    outline-offset: 2px;
-  }
+  button.ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
 
-  .chips { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .9rem; min-height: 2rem; }
+  /* segmented mode switch */
+  .modes { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: .2rem; gap: .2rem; }
+  .modes button {
+    background: transparent; color: var(--muted);
+    padding: .45rem .9rem; font-size: .9rem; font-weight: 400; border-radius: 6px;
+  }
+  .modes button[aria-pressed=true] { background: var(--green); color: #06240f; font-weight: 500; }
+
+  .controls { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); gap: 1.25rem; }
+  .field { display: flex; align-items: center; gap: .5rem; }
+  .field label { margin: 0; white-space: nowrap; }
+  select { padding: .45rem .6rem; font-size: .9rem; }
+
+  .chips { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .9rem; min-height: 2.1rem; }
   .chip {
-    display: grid;
-    place-items: center;
-    min-width: 2.1rem;
-    height: 2.1rem;
-    padding: 0 .5rem;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    color: var(--green);
-    font-size: 1.05rem;
+    display: grid; place-items: center;
+    min-width: 2.1rem; height: 2.1rem; padding: 0 .5rem;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 6px; color: var(--green); font-size: 1.05rem;
   }
 
   .note { margin-top: .9rem; font-size: .875rem; padding: .6rem .8rem; border-radius: 8px; }
-  .note[data-tone=warn] { color: var(--yellow); background: color-mix(in oklab, var(--yellow) 10%, transparent); }
-  .note[data-tone=error] { color: var(--red); background: color-mix(in oklab, var(--red) 10%, transparent); }
-  .note[data-tone=info] { color: var(--muted); background: var(--surface-2); }
+  .note[data-tone=warn]  { color: var(--yellow); background: color-mix(in oklab, var(--yellow) 10%, transparent); }
+  .note[data-tone=error] { color: var(--red);    background: color-mix(in oklab, var(--red) 10%, transparent); }
+  .note[data-tone=info]  { color: var(--muted);  background: var(--surface-2); }
   .note[hidden] { display: none; }
 
-  .stats {
-    display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap;
-    margin: 2rem 0 1rem;
-    padding-bottom: .75rem;
+  .summary {
+    display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+    margin: 2rem 0 1rem; padding-bottom: .75rem;
     border-bottom: 1px solid var(--border);
   }
-  .stats b { color: var(--blue); font-family: var(--mono); font-size: 1.25rem; }
-  .stats span { color: var(--muted); font-size: .9rem; }
+  .summary .lead { color: var(--muted); font-size: .9rem; }
+  .summary b { color: var(--blue); font-family: var(--mono); font-size: 1.2rem; }
+  .summary .spacer { flex: 1; }
+  #filter { padding: .5rem .75rem; font-size: .9rem; width: 11rem; }
+  #copy { padding: .5rem .9rem; font-size: .85rem; }
 
-  ul#results {
-    list-style: none;
-    margin: 0; padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
-    gap: .5rem;
+  .group { margin-bottom: 1.5rem; }
+  .group h2 {
+    font-size: .85rem; font-weight: 500; color: var(--muted);
+    margin: 0 0 .6rem; display: flex; align-items: center; gap: .6rem;
   }
-  ul#results li {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: .55rem .5rem;
-    text-align: center;
-    font-size: 1.05rem;
-    letter-spacing: .06em;
+  .group h2::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  .group ul {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: .5rem;
   }
+  .group li {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+    padding: .55rem .5rem; text-align: center; font-size: 1.05rem; letter-spacing: .06em;
+  }
+  .group li mark { background: color-mix(in oklab, var(--yellow) 30%, transparent); color: inherit; border-radius: 3px; }
 
-  .more { margin-top: 1.25rem; text-align: center; }
+  .more { margin-top: 1rem; text-align: center; }
+  .empty { color: var(--muted); text-align: center; padding: 2rem 0; }
 
-  footer {
-    margin-top: 3rem; padding-top: 1.25rem;
-    border-top: 1px solid var(--border);
-    color: var(--muted); font-size: .85rem;
-  }
+  footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }
   footer a { color: var(--blue); }
 
-  @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
-  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -162,7 +149,7 @@
 
   <header>
     <h1>حروف‌چین<span class="dot">.</span></h1>
-    <p class="tagline">حروف را بده، همه‌ی چیدمان‌های ممکن را بگیر.</p>
+    <p class="tagline">حروف را بده، کلمه‌های واقعی فارسی را بگیر.</p>
   </header>
 
   <main>
@@ -174,16 +161,38 @@
         <button type="submit" id="go" disabled>بچین</button>
       </form>
       <div class="chips" id="chips" aria-live="polite"></div>
+
+      <div class="row controls">
+        <div class="field">
+          <span id="mode-label" class="muted">حالت</span>
+          <div class="modes" role="group" aria-labelledby="mode-label">
+            <button type="button" id="mode-dict" aria-pressed="true">کلمه‌های واقعی</button>
+            <button type="button" id="mode-all" aria-pressed="false">همه‌ی چیدمان‌ها</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="minlen">کمینه‌ی طول</label>
+          <select id="minlen">
+            <option value="2">۲</option>
+            <option value="3" selected>۳</option>
+            <option value="4">۴</option>
+            <option value="5">۵</option>
+          </select>
+        </div>
+      </div>
+
       <p class="note" id="status" data-tone="info">در حال بارگذاری موتور…</p>
     </section>
 
-    <div class="stats" id="stats" hidden>
-      <b id="count">۰</b>
-      <span>کلمه ساخته شد —</span>
-      <span id="shown"></span>
+    <div class="summary" id="summary" hidden>
+      <span><b id="count">۰</b> <span class="lead" id="count-label">کلمه</span></span>
+      <span class="lead" id="possible"></span>
+      <span class="spacer"></span>
+      <input type="text" id="filter" placeholder="جست‌وجو در نتایج" autocomplete="off" aria-label="جست‌وجو در نتایج">
+      <button type="button" id="copy" class="ghost">کپی</button>
     </div>
 
-    <ul id="results"></ul>
+    <div id="results"></div>
 
     <div class="more">
       <button type="button" id="more" class="ghost" hidden>نمایش بیشتر</button>
@@ -192,6 +201,7 @@
 
   <footer>
     ساخته‌شده با Go و WebAssembly ·
+    واژه‌نامه از <a href="https://github.com/sobhe/hazm">hazm</a> (MIT) ·
     <a href="https://github.com/Serajian/horoofchin">کد روی گیت‌هاب</a>
   </footer>
 
@@ -202,20 +212,20 @@
 (() => {
   "use strict";
 
-  const CHUNK = 200;          // results rendered per page
-  const WARN_LETTERS = 9;     // 362,880 permutations — slow but survivable
-  const MAX_LETTERS = 9;      // 10 letters is 3.6M; the browser would hang
-
+  const PAGE = 200;            // arrangements fetched per "show more"
   const fa = new Intl.NumberFormat("fa-IR");
   const $ = (id) => document.getElementById(id);
+
   const el = {
     form: $("form"), input: $("input"), go: $("go"), chips: $("chips"),
-    status: $("status"), stats: $("stats"), count: $("count"),
-    shown: $("shown"), results: $("results"), more: $("more"),
+    modeDict: $("mode-dict"), modeAll: $("mode-all"), minlen: $("minlen"),
+    status: $("status"), summary: $("summary"), count: $("count"),
+    countLabel: $("count-label"), possible: $("possible"),
+    filter: $("filter"), copy: $("copy"),
+    results: $("results"), more: $("more"),
   };
 
-  let words = [];
-  let rendered = 0;
+  const state = { mode: "dict", words: [], done: true, engine: null, rack: "", possible: 0 };
 
   const say = (msg, tone = "info") => {
     el.status.textContent = msg;
@@ -223,116 +233,239 @@
     el.status.hidden = !msg;
   };
 
-  // --- boot the Go runtime ---------------------------------------------
+  // Go runs on the main thread here, so anything that blocks needs the browser
+  // to paint first. Yield with setTimeout, never requestAnimationFrame, which
+  // does not fire in a hidden tab.
+  const afterPaint = (fn) => setTimeout(fn, 30);
+
+  // --- boot ------------------------------------------------------------
   const go = new Go();
 
-  // instantiateStreaming needs the server to send Content-Type: application/wasm.
-  // GitHub Pages does; not every static host does, so fall back to a plain buffer.
   async function loadEngine() {
     const resp = await fetch("main.wasm");
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     try {
       return await WebAssembly.instantiateStreaming(resp.clone(), go.importObject);
     } catch {
+      // Some static hosts do not send Content-Type: application/wasm.
       return await WebAssembly.instantiate(await resp.arrayBuffer(), go.importObject);
     }
   }
 
-  loadEngine()
-    .then((res) => {
-      go.run(res.instance);         // never resolves: the module blocks on select{}
+  // Start both downloads at once. The word list lives outside the module so
+  // that it arrives alongside it rather than behind it.
+  const enginePromise = loadEngine();
+  const wordsPromise = fetch("words.txt.gz").then((r) => {
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.arrayBuffer();
+  });
+
+  Promise.all([enginePromise, wordsPromise])
+    .then(([module, words]) => {
+      go.run(module.instance);   // never resolves: the module blocks on select{}
+      state.engine = globalThis.horoofchin;
+      if (!state.engine) throw new Error("موتور ثبت نشد");
+
+      say("در حال آماده‌سازی واژه‌نامه…");
+      afterPaint(() => {
+        const loaded = state.engine.loadWords(new Uint8Array(words));
+        if (loaded.error) return say("واژه‌نامه بارگذاری نشد: " + loaded.error, "error");
+        say("");
+        el.go.disabled = false;
+        el.input.focus();
+        refreshChips();
+      });
     })
-    .catch((err) => {
-      say("بارگذاری موتور شکست خورد: " + err.message, "error");
-    });
+    .catch((err) => say("بارگذاری شکست خورد: " + err.message, "error"));
 
-  // go.run() starts the module synchronously enough that globalThis.horoofchin
-  // is set by the next microtask; poll briefly rather than guess.
-  const ready = setInterval(() => {
-    if (!globalThis.horoofchin) return;
-    clearInterval(ready);
-    el.go.disabled = false;
-    say("");
-    el.input.focus();
-  }, 20);
-
-  // --- letter chips ----------------------------------------------------
-  el.input.addEventListener("input", () => {
-    const chars = globalThis.horoofchin
-      ? globalThis.horoofchin.split(el.input.value)
-      : [];
-    el.chips.replaceChildren(...chars.map((c) => {
+  // --- rack display ----------------------------------------------------
+  function refreshChips() {
+    if (!state.engine) return [];
+    const tiles = state.engine.letters(el.input.value);
+    el.chips.replaceChildren(...tiles.map((c) => {
       const span = document.createElement("span");
       span.className = "chip";
       span.textContent = c;
       return span;
     }));
 
-    if (chars.length > MAX_LETTERS) {
-      say(`${fa.format(chars.length)} حرف زیادی است. تعداد چیدمان‌ها فاکتوریل رشد می‌کند و مرورگر قفل می‌شود — حداکثر ${fa.format(MAX_LETTERS)} حرف.`, "error");
+    if (tiles.length > state.engine.maxLetters) {
+      say(`حداکثر ${fa.format(state.engine.maxLetters)} حرف.`, "error");
       el.go.disabled = true;
-    } else if (chars.length === WARN_LETTERS) {
-      say("۹ حرف یعنی بیش از ۳۶۰ هزار چیدمان. ممکن است چند ثانیه طول بکشد.", "warn");
-      el.go.disabled = false;
     } else {
-      say("");
+      if (el.status.dataset.tone === "error") say("");
       el.go.disabled = false;
     }
-  });
+    return tiles;
+  }
 
-  // --- generate --------------------------------------------------------
-  el.form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!globalThis.horoofchin || el.go.disabled) return;
+  el.input.addEventListener("input", refreshChips);
 
-    const chars = globalThis.horoofchin.split(el.input.value);
-    if (chars.length === 0) {
-      say("اول چند حرف بنویس.", "warn");
-      return;
-    }
+  // --- mode switch -----------------------------------------------------
+  function setMode(mode) {
+    state.mode = mode;
+    el.modeDict.setAttribute("aria-pressed", String(mode === "dict"));
+    el.modeAll.setAttribute("aria-pressed", String(mode === "all"));
+    if (state.rack) search();
+  }
+  el.modeDict.addEventListener("click", () => setMode("dict"));
+  el.modeAll.addEventListener("click", () => setMode("all"));
+  el.minlen.addEventListener("change", () => { if (state.rack) search(); });
 
+  // --- search ----------------------------------------------------------
+  el.form.addEventListener("submit", (e) => { e.preventDefault(); search(); });
+
+  function search() {
+    if (!state.engine || el.go.disabled) return;
+    const tiles = state.engine.letters(el.input.value);
+    if (tiles.length === 0) return say("اول چند حرف بنویس.", "warn");
+
+    state.rack = el.input.value;
     el.go.disabled = true;
     say("در حال محاسبه…");
 
-    // Yield to the event loop so the button state and message actually paint
-    // before the (synchronous, potentially long) wasm call blocks the main
-    // thread. setTimeout, not requestAnimationFrame: rAF never fires in a
-    // hidden or backgrounded tab, which would leave the button stuck.
-    setTimeout(() => {
+    afterPaint(() => {
+      const minLen = Number(el.minlen.value);
       try {
-        words = globalThis.horoofchin.words(el.input.value);
+        if (state.mode === "dict") {
+          const res = state.engine.solve(state.rack, minLen);
+          if (res.error) throw new Error(res.error);
+          state.words = res.words;
+          state.done = true;
+        } else {
+          const res = state.engine.arrange(state.rack, minLen, PAGE);
+          state.words = res.words;
+          state.done = res.done;
+        }
         say("");
       } catch (err) {
         say("محاسبه شکست خورد: " + err.message, "error");
-        words = [];
+        state.words = [];
+        state.done = true;
       }
-      rendered = 0;
-      el.results.replaceChildren();
-      el.count.textContent = fa.format(words.length);
-      el.stats.hidden = words.length === 0;
-      renderMore();
+
+      state.possible = state.engine.count(state.rack, minLen);
+      el.summary.hidden = false;
       el.go.disabled = false;
-    }, 30);
+      render();
+    });
+  }
+
+  // --- paging (arrangement mode only) ----------------------------------
+  el.more.addEventListener("click", () => {
+    el.more.disabled = true;
+    afterPaint(() => {
+      const res = state.engine.arrange(state.rack, Number(el.minlen.value), PAGE);
+      state.words = state.words.concat(res.words);
+      state.done = res.done;
+      el.more.disabled = false;
+      render();   // also refreshes the counter, which grows as pages load
+    });
   });
 
-  el.more.addEventListener("click", renderMore);
+  // --- rendering -------------------------------------------------------
+  el.filter.addEventListener("input", render);
 
-  function renderMore() {
-    const next = words.slice(rendered, rendered + CHUNK);
-    const frag = document.createDocumentFragment();
-    for (const w of next) {
-      const li = document.createElement("li");
-      li.textContent = w;
-      frag.appendChild(li);
+  function render() {
+    const needle = el.filter.value.trim();
+    const shown = needle ? state.words.filter((w) => w.includes(needle)) : state.words;
+
+    // The counter reports what is on screen, not what could exist: in
+    // arrangement mode only a page is loaded at a time, and a filter narrows
+    // it further. The total goes in the line beside it.
+    el.count.textContent = fa.format(shown.length);
+    el.countLabel.textContent = state.mode === "dict" ? "کلمه" : "چیدمان";
+    if (state.mode === "dict") {
+      el.possible.textContent = `از ${fa.format(state.possible)} چیدمان ممکن`;
+    } else {
+      el.possible.textContent = state.done && !needle
+        ? "" : `از ${fa.format(state.possible)}`;
     }
-    el.results.appendChild(frag);
-    rendered += next.length;
 
-    el.more.hidden = rendered >= words.length;
-    el.shown.textContent = rendered >= words.length
-      ? "همه نمایش داده شد"
-      : `${fa.format(rendered)} تا نمایش داده شد`;
+    // Group by letter count; longer words are worth more in these games, so
+    // the longest group comes first.
+    const groups = new Map();
+    for (const word of shown) {
+      const n = [...word].length;
+      if (!groups.has(n)) groups.set(n, []);
+      groups.get(n).push(word);
+    }
+
+    const frag = document.createDocumentFragment();
+    for (const n of [...groups.keys()].sort((a, b) => b - a)) {
+      const words = groups.get(n);
+      const section = document.createElement("section");
+      section.className = "group";
+
+      const heading = document.createElement("h2");
+      heading.textContent = `${fa.format(n)} حرفی — ${fa.format(words.length)}`;
+      section.appendChild(heading);
+
+      const list = document.createElement("ul");
+      for (const word of words) {
+        const item = document.createElement("li");
+        if (needle && word.includes(needle)) {
+          const at = word.indexOf(needle);
+          item.append(word.slice(0, at));
+          const hit = document.createElement("mark");
+          hit.textContent = needle;
+          item.append(hit, word.slice(at + needle.length));
+        } else {
+          item.textContent = word;
+        }
+        list.appendChild(item);
+      }
+      section.appendChild(list);
+      frag.appendChild(section);
+    }
+
+    el.results.replaceChildren(frag);
+    if (shown.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty";
+      empty.textContent = needle ? "چیزی با این جست‌وجو پیدا نشد." : "هیچ کلمه‌ای پیدا نشد.";
+      el.results.appendChild(empty);
+    }
+    el.more.hidden = state.done || state.mode !== "all";
   }
+
+  // --- copy ------------------------------------------------------------
+  // The async clipboard API rejects with NotAllowedError whenever the page
+  // lacks focus or permission, which Safari and iOS do routinely. Fall back to
+  // a hidden textarea, which works off the click's user gesture alone.
+  function copyViaTextarea(text) {
+    const scratch = document.createElement("textarea");
+    scratch.value = text;
+    scratch.setAttribute("readonly", "");
+    scratch.style.cssText = "position:fixed;top:-1000px;opacity:0";
+    document.body.appendChild(scratch);
+    scratch.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    scratch.remove();
+    return ok;
+  }
+
+  el.copy.addEventListener("click", async () => {
+    const needle = el.filter.value.trim();
+    const shown = needle ? state.words.filter((w) => w.includes(needle)) : state.words;
+    const text = shown.join("\n");
+
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      ok = copyViaTextarea(text);
+    }
+
+    el.copy.textContent = ok ? `${fa.format(shown.length)} کلمه کپی شد` : "کپی نشد";
+    setTimeout(() => { el.copy.textContent = "کپی"; }, 1800);
+  });
 })();
 </script>
 </body>

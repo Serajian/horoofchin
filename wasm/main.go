@@ -6,36 +6,120 @@
 package main
 
 import (
+	"iter"
 	"syscall/js"
 
 	"github.com/Serajian/horoofchin/horoofchin"
 )
 
+// maxLetters bounds the rack. Beyond twenty letters the arrangement count
+// overflows int64, and no game deals a rack that large.
+const maxLetters = 20
+
 func main() {
 	js.Global().Set("horoofchin", js.ValueOf(map[string]any{
-		"words": js.FuncOf(words),
-		"split": js.FuncOf(split),
+		"maxLetters": maxLetters,
+		"letters":    js.FuncOf(letters),
+		"loadWords":  js.FuncOf(loadWords),
+		"solve":      js.FuncOf(solve),
+		"count":      js.FuncOf(count),
+		"arrange":    js.FuncOf(arrange),
 	}))
 	select {}
 }
 
-// words takes one string argument and returns a JS array of permutations.
-func words(_ js.Value, args []js.Value) any {
-	if len(args) == 0 {
-		return js.ValueOf([]any{})
-	}
-	return toJSArray(horoofchin.Words(args[0].String()))
+// letters splits input into its normalized tiles.
+func letters(_ js.Value, args []js.Value) any {
+	return toJS(horoofchin.Letters(arg(args, 0)))
 }
 
-// split takes one string argument and returns its characters as a JS array.
-func split(_ js.Value, args []js.Value) any {
-	if len(args) == 0 {
-		return js.ValueOf([]any{})
+// loadWords takes the gzipped word list the page fetched and indexes it.
+// The browser runs Go on the main thread, so this blocks; the page calls it
+// once, after painting a message, rather than paying the cost inside the
+// first search.
+func loadWords(_ js.Value, args []js.Value) any {
+	if len(args) == 0 || args[0].Type() != js.TypeObject {
+		return js.ValueOf(map[string]any{"error": "no word list given"})
 	}
-	return toJSArray(horoofchin.Letters(args[0].String()))
+	gz := make([]byte, args[0].Get("byteLength").Int())
+	js.CopyBytesToGo(gz, args[0])
+	horoofchin.SetWordList(gz)
+
+	d, err := horoofchin.Default()
+	if err != nil {
+		return js.ValueOf(map[string]any{"error": err.Error()})
+	}
+	return js.ValueOf(map[string]any{"words": d.Len()})
 }
 
-func toJSArray(items []string) any {
+// solve returns the dictionary words playable from the rack.
+func solve(_ js.Value, args []js.Value) any {
+	words, err := horoofchin.Solve(arg(args, 0), argInt(args, 1, 3))
+	if err != nil {
+		return js.ValueOf(map[string]any{"error": err.Error()})
+	}
+	return js.ValueOf(map[string]any{"words": toJS(words)})
+}
+
+// count reports how many arrangements the rack has at or above minLen.
+func count(_ js.Value, args []js.Value) any {
+	tiles := horoofchin.Letters(arg(args, 0))
+	return horoofchin.Count(tiles, argInt(args, 1, 3), len(tiles))
+}
+
+// pager holds a partly-consumed arrangement generator so that paging through
+// millions of arrangements never builds more than the page on screen.
+var pager struct {
+	key  string
+	next func() (string, bool)
+	stop func()
+}
+
+// arrange returns the next page of arrangements, restarting whenever the rack
+// or the minimum length changes.
+func arrange(_ js.Value, args []js.Value) any {
+	input, minLen, limit := arg(args, 0), argInt(args, 1, 3), argInt(args, 2, 200)
+	tiles := horoofchin.Letters(input)
+
+	key := input + "\x00" + string(rune(minLen))
+	if pager.key != key || pager.next == nil {
+		if pager.stop != nil {
+			pager.stop()
+		}
+		var seq iter.Seq[string] = horoofchin.Arrangements(tiles, minLen, len(tiles))
+		pager.next, pager.stop = iter.Pull(seq)
+		pager.key = key
+	}
+
+	page := make([]any, 0, limit)
+	for len(page) < limit {
+		word, ok := pager.next()
+		if !ok {
+			break
+		}
+		page = append(page, word)
+	}
+	return js.ValueOf(map[string]any{
+		"words": js.ValueOf(page),
+		"done":  len(page) < limit,
+	})
+}
+
+func arg(args []js.Value, i int) string {
+	if i >= len(args) || args[i].Type() != js.TypeString {
+		return ""
+	}
+	return args[i].String()
+}
+
+func argInt(args []js.Value, i, fallback int) int {
+	if i >= len(args) || args[i].Type() != js.TypeNumber {
+		return fallback
+	}
+	return args[i].Int()
+}
+
+func toJS(items []string) any {
 	out := make([]any, len(items))
 	for i, s := range items {
 		out[i] = s

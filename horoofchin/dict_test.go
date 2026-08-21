@@ -1,6 +1,9 @@
 package horoofchin
 
 import (
+	"bytes"
+	"compress/gzip"
+	"io"
 	"slices"
 	"testing"
 )
@@ -135,5 +138,45 @@ func BenchmarkSolve(b *testing.B) {
 		if _, err := Solve("دانشگاهها", 3); err != nil {
 			b.Fatal(err)
 		}
+	}
+}
+
+func TestLoadAcceptsPlainAndGzippedInput(t *testing.T) {
+	// A static host may serve words.txt.gz with Content-Encoding: gzip, in
+	// which case the browser unwraps it and hands us plain text. Both forms
+	// have to load, or the page breaks depending on who is serving it.
+	const list = "اب با\nاسلم املس سالم"
+
+	var gzipped bytes.Buffer
+	zw := gzip.NewWriter(&gzipped)
+	if _, err := io.WriteString(zw, list); err != nil {
+		t.Fatal(err)
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	for name, input := range map[string][]byte{
+		"gzipped": gzipped.Bytes(),
+		"plain":   []byte(list),
+	} {
+		t.Run(name, func(t *testing.T) {
+			d, err := Load(bytes.NewReader(input))
+			if err != nil {
+				t.Fatalf("Load: %v", err)
+			}
+			if d.Len() != 5 {
+				t.Errorf("loaded %d words, want 5", d.Len())
+			}
+			if !d.Has("سالم") {
+				t.Error(`dictionary is missing "سالم"`)
+			}
+		})
+	}
+}
+
+func TestLoadRejectsGarbage(t *testing.T) {
+	if _, err := Load(bytes.NewReader([]byte{0x1f, 0x8b, 0x00, 0x01, 0x02})); err == nil {
+		t.Error("expected an error for a truncated gzip stream")
 	}
 }

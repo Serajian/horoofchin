@@ -1,21 +1,16 @@
 package horoofchin
 
 import (
+	"bufio"
 	"bytes"
 	"compress/gzip"
-	_ "embed"
+	"errors"
 	"fmt"
 	"io"
 	"slices"
 	"strings"
 	"sync"
 )
-
-// wordsGz is the Persian word list produced by ./tools/dictgen, derived from
-// hazm's words.dat (https://github.com/sobhe/hazm, MIT licensed).
-//
-//go:embed data/words.txt.gz
-var wordsGz []byte
 
 // Dictionary indexes words by their letter signature, so every word that can be
 // spelled from a given set of tiles is one map lookup away.
@@ -30,29 +25,60 @@ type Dictionary struct {
 }
 
 var (
-	loadOnce sync.Once
-	loaded   *Dictionary
-	loadErr  error
+	mu     sync.Mutex
+	loaded *Dictionary
 )
 
-// Default returns the embedded dictionary, decompressing and indexing it on
-// first use. Subsequent calls are free. It is safe for concurrent use.
-func Default() (*Dictionary, error) {
-	loadOnce.Do(func() {
-		loaded, loadErr = Load(bytes.NewReader(wordsGz))
-	})
-	return loaded, loadErr
+// ErrNoWordList reports that no word list is available. Native builds embed
+// one; wasm builds must be handed one with SetWordList first, so that the
+// browser can fetch it alongside the module instead of inside it.
+var ErrNoWordList = errors.New("no word list available")
+
+// SetWordList supplies a gzipped word list, replacing whatever is loaded.
+func SetWordList(gz []byte) {
+	mu.Lock()
+	defer mu.Unlock()
+	wordsGz = gz
+	loaded = nil
 }
 
-// Load reads a gzipped, newline-separated word list and indexes it.
-func Load(r io.Reader) (*Dictionary, error) {
-	gz, err := gzip.NewReader(r)
-	if err != nil {
-		return nil, fmt.Errorf("reading word list: %w", err)
+// Default returns the dictionary, decompressing and indexing it on first use.
+// Subsequent calls are free. It is safe for concurrent use.
+func Default() (*Dictionary, error) {
+	mu.Lock()
+	defer mu.Unlock()
+	if loaded != nil {
+		return loaded, nil
 	}
-	defer gz.Close()
+	if len(wordsGz) == 0 {
+		return nil, ErrNoWordList
+	}
+	d, err := Load(bytes.NewReader(wordsGz))
+	if err != nil {
+		return nil, err
+	}
+	loaded = d
+	return loaded, nil
+}
 
-	raw, err := io.ReadAll(gz)
+// Load reads a newline-separated word list and indexes it. The list may be
+// gzipped or plain: a static host that serves words.txt.gz with
+// Content-Encoding: gzip leaves the browser to unwrap it, so which form
+// arrives depends on who is serving the page.
+func Load(r io.Reader) (*Dictionary, error) {
+	buffered := bufio.NewReader(r)
+
+	var source io.Reader = buffered
+	if magic, err := buffered.Peek(2); err == nil && magic[0] == 0x1f && magic[1] == 0x8b {
+		gz, err := gzip.NewReader(buffered)
+		if err != nil {
+			return nil, fmt.Errorf("reading word list: %w", err)
+		}
+		defer gz.Close()
+		source = gz
+	}
+
+	raw, err := io.ReadAll(source)
 	if err != nil {
 		return nil, fmt.Errorf("reading word list: %w", err)
 	}

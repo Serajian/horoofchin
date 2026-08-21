@@ -1,6 +1,7 @@
 # Built by `make wasm`, produced fresh by CI — not committed.
 docs/main.wasm
 docs/wasm_exec.js
+docs/words.txt.gz
 
 # IDE
 .idea/

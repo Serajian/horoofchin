@@ -1,6 +1,6 @@
 GOROOT := $(shell go env GOROOT)
 
-.PHONY: all wasm serve test cli clean
+.PHONY: all wasm serve test cli dict clean
 
 all: wasm
 
@@ -8,6 +8,7 @@ all: wasm
 wasm:
 	GOOS=js GOARCH=wasm go build -o docs/main.wasm ./wasm/
 	cp "$(GOROOT)/lib/wasm/wasm_exec.js" docs/wasm_exec.js
+	cp horoofchin/data/words.txt.gz docs/words.txt.gz
 	@echo "built docs/main.wasm ($$(du -h docs/main.wasm | cut -f1))"
 
 ## serve: build and serve docs/ locally on :8080
@@ -24,4 +25,8 @@ cli:
 	go run .
 
 clean:
-	rm -f docs/main.wasm docs/wasm_exec.js
+	rm -f docs/main.wasm docs/wasm_exec.js docs/words.txt.gz
+
+## dict: regenerate the embedded word list from the upstream corpus
+dict:
+	go run ./tools/dictgen
